@@ -1,0 +1,1576 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "AI Keden API",
+        "description": "API для приложения AI Keden",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "/api",
+            "description": "API Server"
+        }
+    ],
+    "paths": {
+        "/register": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Регистрация нового пользователя",
+                "description": "Создает новую учетную запись пользователя. Возвращает данные пользователя и токен доступа для последующей аутентификации.",
+                "operationId": "5d4fa5d5607ed675ba93907e1fc94534",
+                "requestBody": {
+                    "description": "Данные для регистрации нового пользователя",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "phone",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "description": "Полное имя пользователя",
+                                        "type": "string",
+                                        "maxLength": 255,
+                                        "example": "Иван Иванов"
+                                    },
+                                    "phone": {
+                                        "description": "Номер телефона пользователя (должен быть уникальным)",
+                                        "type": "string",
+                                        "example": "+77001234567"
+                                    },
+                                    "email": {
+                                        "description": "Email адрес пользователя (опционально, должен быть уникальным)",
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@example.com",
+                                        "nullable": true
+                                    },
+                                    "password": {
+                                        "description": "Пароль пользователя (минимум 8 символов)",
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 8,
+                                        "example": "password123"
+                                    },
+                                    "role": {
+                                        "description": "Роль пользователя: driver (водитель), admin (админ), inspector (проверяющий на КПП). По умолчанию: driver",
+                                        "type": "string",
+                                        "enum": [
+                                            "driver",
+                                            "admin",
+                                            "inspector"
+                                        ],
+                                        "example": "driver",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "name": "Иван Иванов",
+                                "phone": "+77001234567",
+                                "email": "ivan@example.com",
+                                "password": "password123",
+                                "role": "driver"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Пользователь успешно зарегистрирован",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Пользователь успешно зарегистрирован"
+                                        },
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        },
+                                        "token": {
+                                            "description": "Токен доступа для аутентификации (используйте в заголовке Authorization: Bearer {token})",
+                                            "type": "string",
+                                            "example": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "Пользователь успешно зарегистрирован",
+                                    "user": {
+                                        "id": 1,
+                                        "name": "Иван Иванов",
+                                        "phone": "+77001234567",
+                                        "email": "ivan@example.com",
+                                        "role": "driver",
+                                        "created_at": "2024-01-01T00:00:00.000000Z",
+                                        "updated_at": "2024-01-01T00:00:00.000000Z"
+                                    },
+                                    "token": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Ошибка валидации данных",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The given data was invalid."
+                                        },
+                                        "errors": {
+                                            "description": "Объект с ошибками валидации по полям",
+                                            "properties": {
+                                                "name": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": [
+                                                        "The name field is required."
+                                                    ]
+                                                },
+                                                "phone": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": [
+                                                        "The phone has already been taken."
+                                                    ]
+                                                },
+                                                "email": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": [
+                                                        "The email has already been taken."
+                                                    ]
+                                                },
+                                                "password": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": [
+                                                        "The password must be at least 8 characters."
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "The given data was invalid.",
+                                    "errors": {
+                                        "phone": [
+                                            "The phone has already been taken."
+                                        ],
+                                        "email": [
+                                            "The email has already been taken."
+                                        ],
+                                        "password": [
+                                            "The password must be at least 8 characters."
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Авторизация пользователя",
+                "description": "Аутентифицирует пользователя по номеру телефона и паролю. Возвращает токен доступа для последующих запросов.",
+                "operationId": "67d6d0fdd54fba132e1b6f55ca254183",
+                "requestBody": {
+                    "description": "Учетные данные пользователя",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "phone",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "description": "Номер телефона пользователя",
+                                        "type": "string",
+                                        "example": "+77001234567"
+                                    },
+                                    "password": {
+                                        "description": "Пароль пользователя",
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "phone": "+77001234567",
+                                "password": "password123"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Успешная авторизация",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Успешная авторизация"
+                                        },
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        },
+                                        "token": {
+                                            "description": "Токен доступа для аутентификации (используйте в заголовке Authorization: Bearer {token})",
+                                            "type": "string",
+                                            "example": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "Успешная авторизация",
+                                    "user": {
+                                        "id": 1,
+                                        "name": "Иван Иванов",
+                                        "phone": "+77001234567",
+                                        "email": null,
+                                        "created_at": "2024-01-01T00:00:00.000000Z",
+                                        "updated_at": "2024-01-01T00:00:00.000000Z"
+                                    },
+                                    "token": "1|xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Неверные учетные данные или ошибка валидации",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The given data was invalid."
+                                        },
+                                        "errors": {
+                                            "description": "Объект с ошибками валидации",
+                                            "properties": {
+                                                "phone": {
+                                                    "description": "Ошибки связанные с номером телефона или паролем",
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    },
+                                                    "example": [
+                                                        "Неверный номер телефона или пароль."
+                                                    ]
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "The given data was invalid.",
+                                    "errors": {
+                                        "phone": [
+                                            "Неверный номер телефона или пароль."
+                                        ]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Выход пользователя",
+                "description": "Выход пользователя",
+                "operationId": "28d48c13fca984400ac8de99f54ee13a",
+                "responses": {
+                    "200": {
+                        "description": "Успешный выход из системы",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Успешный выход из системы"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/user": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Получить информацию о текущем пользователе",
+                "description": "Получить информацию о текущем пользователе",
+                "operationId": "2baab1eeb5fd49516237a38da22e7a07",
+                "responses": {
+                    "200": {
+                        "description": "Информация о пользователе",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/my-bookings": {
+            "get": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Получить список моих бронирований",
+                "description": "Возвращает все бронирования текущего пользователя. Можно фильтровать по статусу и дате.",
+                "operationId": "b45994a42caee94bcfc477212a0163e1",
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Фильтр по статусу",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "pending",
+                                "confirmed",
+                                "active",
+                                "completed",
+                                "cancelled",
+                                "no_show"
+                            ]
+                        },
+                        "example": "pending"
+                    },
+                    {
+                        "name": "date_from",
+                        "in": "query",
+                        "description": "Фильтр: дата начала (Y-m-d)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2024-12-01"
+                    },
+                    {
+                        "name": "date_to",
+                        "in": "query",
+                        "description": "Фильтр: дата окончания (Y-m-d)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2024-12-31"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список бронирований пользователя",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Booking"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/bookings": {
+            "post": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Создать бронирование",
+                "description": "Создает новое бронирование для указанной услуги и времени. Требует аутентификации.",
+                "operationId": "166547aa028b063e31d6efe9c093aa88",
+                "requestBody": {
+                    "description": "Данные для создания бронирования",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "service_id",
+                                    "slot_time"
+                                ],
+                                "properties": {
+                                    "service_id": {
+                                        "description": "ID услуги",
+                                        "type": "string",
+                                        "example": "550e8400-e29b-41d4-a716-446655440001"
+                                    },
+                                    "vehicle_id": {
+                                        "description": "ID транспортного средства (опционально, если пользователь без ТС)",
+                                        "type": "string",
+                                        "example": "550e8400-e29b-41d4-a716-446655440002",
+                                        "nullable": true
+                                    },
+                                    "slot_time": {
+                                        "description": "Время слота в формате ISO 8601 (например: 2024-12-15T10:00:00+05:00)",
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "example": "2024-12-15T10:00:00+05:00"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "service_id": "550e8400-e29b-41d4-a716-446655440001",
+                                "vehicle_id": "550e8400-e29b-41d4-a716-446655440002",
+                                "slot_time": "2024-12-15T10:00:00+05:00"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Бронирование успешно создано",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Booking"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Услуга или ТС не найдены",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Service not found"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Слот уже занят",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "This time slot is already booked. Please choose another time."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    },
+                    "422": {
+                        "description": "Ошибка валидации"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/bookings/{id}/cancel": {
+            "post": {
+                "tags": [
+                    "Bookings"
+                ],
+                "summary": "Отменить бронирование",
+                "description": "Отменяет бронирование пользователя. Можно отменить только если до времени слота осталось более 1 часа.",
+                "operationId": "30bc3aca96afaea31759c232e7b998e3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID бронирования",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440003"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Бронирование успешно отменено",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Booking"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Слишком поздно для отмены (менее 1 часа до времени слота)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Too late to cancel. Cancellation must be at least 1 hour before the slot time."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Нет доступа к этому бронированию"
+                    },
+                    "404": {
+                        "description": "Бронирование не найдено"
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/locations": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Получить список локаций",
+                "description": "Возвращает список всех локаций. По умолчанию возвращаются только активные локации. Можно включить услуги через параметр with_services.",
+                "operationId": "02645c8bfbf14f52457023b2bf782092",
+                "parameters": [
+                    {
+                        "name": "with_services",
+                        "in": "query",
+                        "description": "Включить услуги в ответ (true/false)",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "example": true
+                    },
+                    {
+                        "name": "include_inactive",
+                        "in": "query",
+                        "description": "Включить неактивные локации (true/false)",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "example": false
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список локаций",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Location"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/locations/{id}": {
+            "get": {
+                "tags": [
+                    "Locations"
+                ],
+                "summary": "Получить локацию по ID",
+                "description": "Возвращает детальную информацию о локации по её уникальному идентификатору, включая услуги.",
+                "operationId": "266f7740af8276e3e13bf34d61fe82a5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Уникальный идентификатор локации",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Информация о локации",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Location"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Локация не найдена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Локация не найдена"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "Локация не найдена"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/operator/scan": {
+            "get": {
+                "tags": [
+                    "Operator"
+                ],
+                "summary": "Сканировать QR код",
+                "description": "Находит бронирование по QR токену и возвращает полную информацию. Доступно только для операторов и админов.",
+                "operationId": "2467f956b3a7003e6dcc5cde6cf30da2",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "query",
+                        "description": "QR токен бронирования",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440004"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Информация о бронировании",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Booking"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Бронирование не найдено"
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    },
+                    "403": {
+                        "description": "Доступ запрещен (требуется роль оператора или админа)"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/operator/process/{id}": {
+            "post": {
+                "tags": [
+                    "Operator"
+                ],
+                "summary": "Обработать бронирование",
+                "description": "Изменяет статус бронирования. Доступно только для операторов и админов.",
+                "operationId": "37270c90694d8721044278fb82aaf5bc",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "ID бронирования",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440003"
+                    }
+                ],
+                "requestBody": {
+                    "description": "Действие для обработки бронирования",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "action"
+                                ],
+                                "properties": {
+                                    "action": {
+                                        "description": "Действие: check_in (прибытие), complete (завершено), no_show (не явился)",
+                                        "type": "string",
+                                        "enum": [
+                                            "check_in",
+                                            "complete",
+                                            "no_show"
+                                        ],
+                                        "example": "check_in"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "action": "check_in"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Бронирование успешно обработано",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Booking"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Бронирование не найдено"
+                    },
+                    "422": {
+                        "description": "Ошибка валидации"
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    },
+                    "403": {
+                        "description": "Доступ запрещен"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/services": {
+            "get": {
+                "tags": [
+                    "Services"
+                ],
+                "summary": "Получить список услуг",
+                "description": "Возвращает список всех услуг. Можно отфильтровать по ID локации через query параметр location_id.",
+                "operationId": "9bc5badba49cd41fbedbf409d8da8e9c",
+                "parameters": [
+                    {
+                        "name": "location_id",
+                        "in": "query",
+                        "description": "ID локации для фильтрации услуг",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список услуг",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Service"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/services/{id}": {
+            "get": {
+                "tags": [
+                    "Services"
+                ],
+                "summary": "Получить услугу по ID",
+                "description": "Возвращает детальную информацию об услуге по её уникальному идентификатору.",
+                "operationId": "86409cc308ffee739dd6a4b1fc9b81e7",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Уникальный идентификатор услуги",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440001"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Информация об услуге",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Service"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Услуга не найдена",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Услуга не найдена"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "Услуга не найдена"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/slots/availability": {
+            "get": {
+                "tags": [
+                    "Slots"
+                ],
+                "summary": "Проверка доступности слотов",
+                "description": "Возвращает список доступных временных слотов для указанной услуги на указанную дату",
+                "operationId": "ec9032c5cf42ddc3d279bdb5fdb69984",
+                "parameters": [
+                    {
+                        "name": "service_id",
+                        "in": "query",
+                        "description": "ID услуги",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440001"
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "description": "Дата в формате Y-m-d",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2024-12-15"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Список доступных слотов",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "service_id": {
+                                            "type": "string",
+                                            "example": "550e8400-e29b-41d4-a716-446655440001"
+                                        },
+                                        "date": {
+                                            "type": "string",
+                                            "format": "date",
+                                            "example": "2024-12-15"
+                                        },
+                                        "available_slots": {
+                                            "description": "Массив доступных слотов в формате HH:mm",
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            },
+                                            "example": [
+                                                "09:00",
+                                                "09:30",
+                                                "10:00",
+                                                "10:30",
+                                                "11:00"
+                                            ]
+                                        },
+                                        "total_slots": {
+                                            "description": "Общее количество слотов",
+                                            "type": "integer",
+                                            "example": 18
+                                        },
+                                        "booked_slots": {
+                                            "description": "Количество забронированных слотов",
+                                            "type": "integer",
+                                            "example": 3
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Услуга или локация не найдены"
+                    },
+                    "422": {
+                        "description": "Ошибка валидации"
+                    }
+                }
+            }
+        },
+        "/my-vehicles": {
+            "get": {
+                "tags": [
+                    "Vehicles"
+                ],
+                "summary": "Получить список моих ТС",
+                "description": "Возвращает все транспортные средства текущего пользователя",
+                "operationId": "59c46f917d3db8e4d768e6a67da5f12d",
+                "responses": {
+                    "200": {
+                        "description": "Список ТС пользователя",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Vehicle"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/vehicles": {
+            "post": {
+                "tags": [
+                    "Vehicles"
+                ],
+                "summary": "Добавить ТС",
+                "description": "Добавляет новое транспортное средство для текущего пользователя",
+                "operationId": "3b250a933fc5648aedd688fdcf4eae81",
+                "requestBody": {
+                    "description": "Данные транспортного средства",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "plate_number",
+                                    "country",
+                                    "type"
+                                ],
+                                "properties": {
+                                    "plate_number": {
+                                        "description": "Государственный номер транспортного средства",
+                                        "type": "string",
+                                        "maxLength": 20,
+                                        "example": "01 KZ 777 AAA"
+                                    },
+                                    "country": {
+                                        "description": "Код страны (2 символа, заглавные)",
+                                        "type": "string",
+                                        "maxLength": 2,
+                                        "minLength": 2,
+                                        "example": "KZ"
+                                    },
+                                    "type": {
+                                        "description": "Тип транспортного средства",
+                                        "type": "string",
+                                        "enum": [
+                                            "car",
+                                            "truck",
+                                            "bus",
+                                            "motorcycle"
+                                        ],
+                                        "example": "car"
+                                    }
+                                },
+                                "type": "object"
+                            },
+                            "example": {
+                                "plate_number": "01 KZ 777 AAA",
+                                "country": "KZ",
+                                "type": "car"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "ТС успешно добавлено",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Vehicle"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    },
+                    "422": {
+                        "description": "Ошибка валидации",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "errors": {
+                                            "description": "Объект с ошибками валидации",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/vehicles/{id}": {
+            "delete": {
+                "tags": [
+                    "Vehicles"
+                ],
+                "summary": "Удалить ТС",
+                "description": "Удаляет транспортное средство по ID. Доступно только для владельца ТС.",
+                "operationId": "7fbf332babe156123bfa2b84d32bb68a",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Уникальный идентификатор транспортного средства",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "550e8400-e29b-41d4-a716-446655440002"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "ТС успешно удалено",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Транспортное средство успешно удалено"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "Транспортное средство успешно удалено"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "ТС не найдено",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Транспортное средство не найдено"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "Транспортное средство не найдено"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Доступ запрещен (ТС принадлежит другому пользователю)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "У вас нет доступа к этому транспортному средству"
+                                        }
+                                    },
+                                    "type": "object"
+                                },
+                                "example": {
+                                    "message": "У вас нет доступа к этому транспортному средству"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Не авторизован"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Booking": {
+                "description": "Модель бронирования",
+                "properties": {
+                    "id": {
+                        "description": "Уникальный идентификатор бронирования",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440003"
+                    },
+                    "user_id": {
+                        "description": "ID пользователя",
+                        "type": "string",
+                        "example": "1"
+                    },
+                    "location_id": {
+                        "description": "ID локации",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    },
+                    "service_id": {
+                        "description": "ID услуги",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440001"
+                    },
+                    "vehicle_id": {
+                        "description": "ID ТС (опционально)",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440002",
+                        "nullable": true
+                    },
+                    "slot_time": {
+                        "description": "Время слота (ISO 8601)",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-12-15T10:00:00+05:00"
+                    },
+                    "status": {
+                        "description": "Статус бронирования",
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "confirmed",
+                            "active",
+                            "completed",
+                            "cancelled",
+                            "no_show"
+                        ],
+                        "example": "pending"
+                    },
+                    "qr_token": {
+                        "description": "QR токен для сканирования",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440004"
+                    },
+                    "arrived_at": {
+                        "description": "Время прибытия",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-12-15T10:00:00+05:00",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "description": "Дата создания",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-12-10T14:30:00+05:00"
+                    }
+                },
+                "type": "object"
+            },
+            "Location": {
+                "description": "Модель локации (пограничный пост, СЦ, филиал)",
+                "properties": {
+                    "id": {
+                        "description": "Уникальный идентификатор локации",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    },
+                    "name": {
+                        "description": "Название локации",
+                        "type": "string",
+                        "example": "КПП Алматы"
+                    },
+                    "address": {
+                        "description": "Адрес",
+                        "type": "string",
+                        "example": "ул. Абая, 150",
+                        "nullable": true
+                    },
+                    "city": {
+                        "description": "Город",
+                        "type": "string",
+                        "example": "Алматы",
+                        "nullable": true
+                    },
+                    "latitude": {
+                        "description": "Широта",
+                        "type": "number",
+                        "format": "float",
+                        "example": 43.222,
+                        "nullable": true
+                    },
+                    "longitude": {
+                        "description": "Долгота",
+                        "type": "number",
+                        "format": "float",
+                        "example": 76.8512,
+                        "nullable": true
+                    },
+                    "start_time": {
+                        "description": "Время начала работы",
+                        "type": "string",
+                        "example": "09:00"
+                    },
+                    "end_time": {
+                        "description": "Время окончания работы",
+                        "type": "string",
+                        "example": "18:00"
+                    },
+                    "is_active": {
+                        "description": "Активна ли локация",
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "Service": {
+                "description": "Модель услуги",
+                "properties": {
+                    "id": {
+                        "description": "Уникальный идентификатор услуги",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440001"
+                    },
+                    "location_id": {
+                        "description": "ID локации",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440000"
+                    },
+                    "name_kz": {
+                        "description": "Название на казахском",
+                        "type": "string",
+                        "example": "Кедендік бақылау"
+                    },
+                    "name_ru": {
+                        "description": "Название на русском",
+                        "type": "string",
+                        "example": "Таможенный контроль"
+                    },
+                    "price": {
+                        "description": "Цена в тиын (0 если бесплатно)",
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "slot_duration_min": {
+                        "description": "Длительность слота в минутах",
+                        "type": "integer",
+                        "example": 30
+                    }
+                },
+                "type": "object"
+            },
+            "User": {
+                "description": "Модель пользователя системы",
+                "properties": {
+                    "id": {
+                        "description": "Уникальный идентификатор пользователя",
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "description": "Полное имя пользователя",
+                        "type": "string",
+                        "example": "Иван Иванов"
+                    },
+                    "email": {
+                        "description": "Email адрес пользователя (опционально)",
+                        "type": "string",
+                        "example": "user@example.com",
+                        "nullable": true
+                    },
+                    "phone": {
+                        "description": "Номер телефона пользователя (уникальный)",
+                        "type": "string",
+                        "example": "+77001234567"
+                    },
+                    "role": {
+                        "description": "Роль пользователя: driver (водитель), admin (админ), inspector (проверяющий на КПП)",
+                        "type": "string",
+                        "enum": [
+                            "driver",
+                            "admin",
+                            "inspector"
+                        ],
+                        "example": "driver"
+                    },
+                    "created_at": {
+                        "description": "Дата и время создания записи",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T00:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "description": "Дата и время последнего обновления записи",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-01T00:00:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
+            "Vehicle": {
+                "description": "Модель транспортного средства",
+                "properties": {
+                    "id": {
+                        "description": "Уникальный идентификатор ТС",
+                        "type": "string",
+                        "example": "550e8400-e29b-41d4-a716-446655440002"
+                    },
+                    "user_id": {
+                        "description": "ID владельца",
+                        "type": "string",
+                        "example": "1"
+                    },
+                    "plate_number": {
+                        "description": "Государственный номер",
+                        "type": "string",
+                        "example": "01 KZ 777 AAA"
+                    },
+                    "country": {
+                        "description": "Код страны (2 символа)",
+                        "type": "string",
+                        "example": "KZ"
+                    },
+                    "type": {
+                        "description": "Тип ТС",
+                        "type": "string",
+                        "enum": [
+                            "car",
+                            "truck",
+                            "bus",
+                            "motorcycle"
+                        ],
+                        "example": "car"
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Enter token in format (Bearer <token>)",
+                "scheme": "bearer",
+                "bearerFormat": "JWT"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Auth",
+            "description": "Auth"
+        },
+        {
+            "name": "Bookings",
+            "description": "Bookings"
+        },
+        {
+            "name": "Locations",
+            "description": "Locations"
+        },
+        {
+            "name": "Operator",
+            "description": "Operator"
+        },
+        {
+            "name": "Services",
+            "description": "Services"
+        },
+        {
+            "name": "Slots",
+            "description": "Slots"
+        },
+        {
+            "name": "Vehicles",
+            "description": "Vehicles"
+        }
+    ]
+}
